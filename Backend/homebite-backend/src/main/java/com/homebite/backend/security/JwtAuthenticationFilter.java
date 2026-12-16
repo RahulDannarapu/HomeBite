@@ -77,6 +77,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 .setAuthentication(authentication);
                         System.out.println("JWT AUTH SUCCESS: " + email);
                         System.out.println("USER ROLE: " + user.getRole());
+                        
                     }
                 });
             }
