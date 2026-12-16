@@ -75,12 +75,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                         SecurityContextHolder.getContext()
                                 .setAuthentication(authentication);
+                        System.out.println("JWT AUTH SUCCESS: " + email);
+                        System.out.println("USER ROLE: " + user.getRole());
                     }
                 });
             }
 
         } catch (Exception e) {
+        	
             SecurityContextHolder.clearContext();
+            System.out.println("JWT AUTH FAILED: " + e.getMessage());
         }
 
         filterChain.doFilter(request, response);
