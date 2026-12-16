@@ -88,5 +88,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+        System.out.println(
+        	    "REQUEST: " + request.getRequestURI()
+        	    + " | RESPONSE STATUS: " + response.getStatus()
+        	);
     }
 }
