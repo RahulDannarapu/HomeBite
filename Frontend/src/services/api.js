@@ -1,5 +1,5 @@
 
-const API_BASE_URL = '/api';
+const API_BASE_URL = 'https://homebite-r5o7.onrender.com/api';
 
 // Central API helper: automatically attaches JWT authentication
 async function apiFetch(url, options = {}) {
@@ -41,8 +41,7 @@ export async function getDishes() {
 
   return response.json();
 }
-const data = await getDishes();
-console.log("HOME BITE DISH DATA:", data);
+
 
 // ==============================
 // USER AUTHENTICATION
