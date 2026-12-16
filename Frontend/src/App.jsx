@@ -41,6 +41,7 @@ function App() {
   const [dishes, setDishes] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [cartId, setCartId] = useState(null);
+  const [cartLoading, setCartLoading] = useState(false);
 
   const [showCart, setShowCart] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
@@ -175,11 +176,18 @@ function App() {
     setCartError('');
 
     try {
-      let customerCart = await getCustomerCart(user.id);
+  console.log('Initializing cart for user:', user.id);
 
-      if (!customerCart) {
-        customerCart = await createCart(user.id);
-      }
+  let customerCart = await getCustomerCart(user.id);
+  console.log('Existing cart response:', customerCart);
+
+  if (!customerCart) {
+    console.log('No cart found. Creating a new cart...');
+    customerCart = await createCart(user.id);
+    console.log('Created cart response:', customerCart);
+  }
+
+  console.log('Final cart ID:', customerCart?.cartId);
 
       const customerCartId = customerCart.cartId;
       setCartId(customerCartId);
