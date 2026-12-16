@@ -1,24 +1,35 @@
-# Compiled class file
-*.class
 
-# Log file
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.env
+Frontend/.env.*
+!Frontend/.env.example
+
+# Backend build files
+Backend/**/target/
+Backend/**/*.class
+
+# Backend environment and secrets
+Backend/**/.env
+Backend/**/.env.*
+!Backend/**/.env.example
+Backend/**/application-local.properties
+Backend/**/application-local.yml
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# Logs and temporary files
 *.log
+.DS_Store
+Thumbs.db
 
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+# Java
+*.class
+Backend/**/src/main/resources/application.properties
