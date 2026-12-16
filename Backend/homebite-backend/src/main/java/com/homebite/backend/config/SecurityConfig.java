@@ -1,6 +1,8 @@
 
 package com.homebite.backend.config;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -10,6 +12,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.homebite.backend.security.JwtAuthenticationFilter;
 
@@ -28,15 +33,18 @@ public class SecurityConfig {
             throws Exception {
 
         http
+            // Enable CORS
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
             // Disable CSRF for stateless REST APIs
             .csrf(csrf -> csrf.disable())
 
-            // No HTTP session; JWT handles authentication
+            // JWT-based authentication
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 
-            // Configure endpoint access
+            // Endpoint authorization
             .authorizeHttpRequests(auth -> auth
 
                 // Allow preflight requests
@@ -55,22 +63,57 @@ public class SecurityConfig {
                     "/api/dishes/**"
                 ).permitAll()
 
-                // Only admins can register delivery partners
+                // Admin-only delivery partner registration
                 .requestMatchers(
                     "/api/users/admin/register-delivery-partner"
                 ).hasRole("ADMIN")
 
-                // All remaining API requests require authentication
+                // All remaining endpoints require authentication
                 .anyRequest().authenticated()
             )
 
-            // Add JWT filter before username/password authentication
+            // JWT authentication filter
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();
+    }
+
+    // CORS configuration for Cloudflare Pages frontend
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of(
+        		"https://homebite.rahuldannarapu.workers.dev"
+        ));
+
+        configuration.setAllowedMethods(List.of(
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "PATCH",
+            "OPTIONS"
+        ));
+
+        configuration.setAllowedHeaders(List.of(
+            "Authorization",
+            "Content-Type",
+            "Accept"
+        ));
+
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 
     @Bean
