@@ -4,7 +4,6 @@ package com.homebite.backend.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -108,7 +107,7 @@ public class DishService {
         return convertToDTO(savedDish);
     }
 
-    // Get all dishes
+    // Get all dishes (including unavailable dishes for admin)
     public List<DishResponseDTO> getAllDishes() {
 
         return dishRepository.findAll()
@@ -117,7 +116,7 @@ public class DishService {
                 .collect(Collectors.toList());
     }
 
-    // Get all available dishes
+    // Get all available dishes for customers
     public List<DishResponseDTO> getAvailableDishes() {
 
         return dishRepository.findByIsAvailableTrue()
@@ -210,7 +209,7 @@ public class DishService {
         return convertToDTO(updatedDish);
     }
 
-    // Delete a dish safely
+    // Soft delete a dish safely
     @Transactional
     public void deleteDish(Long dishId) {
 
@@ -220,16 +219,10 @@ public class DishService {
                         "Dish not found"
                 ));
 
-        try {
-            dishRepository.delete(dish);
-            dishRepository.flush();
+        // Mark the dish unavailable instead of physically deleting it.
+        // This preserves existing cart items and order history.
+        dish.setIsAvailable(false);
 
-        } catch (DataIntegrityViolationException exception) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete this dish because it is referenced by other records."
-            );
-        }
+        dishRepository.save(dish);
     }
 }
