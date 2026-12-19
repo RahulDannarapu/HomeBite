@@ -4,7 +4,6 @@ package com.homebite.backend.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,7 +66,7 @@ public class CategoryService {
         return convertToDTO(savedCategory);
     }
 
-    // Get all categories
+    // Get all categories (including inactive categories for admin)
     public List<CategoryResponseDTO> getAllCategories() {
 
         return categoryRepository.findAll()
@@ -76,7 +75,7 @@ public class CategoryService {
                 .collect(Collectors.toList());
     }
 
-    // Get only active categories
+    // Get only active categories for customers
     public List<CategoryResponseDTO> getActiveCategories() {
 
         return categoryRepository.findByIsActiveTrue()
@@ -134,7 +133,7 @@ public class CategoryService {
         return convertToDTO(updatedCategory);
     }
 
-    // Delete a category safely
+    // Soft delete a category safely
     @Transactional
     public void deleteCategory(Long categoryId) {
 
@@ -144,18 +143,10 @@ public class CategoryService {
                         "Category not found"
                 ));
 
-        try {
-            categoryRepository.delete(category);
+        // Deactivate instead of physically deleting.
+        // This preserves linked dishes and order history.
+        category.setIsActive(false);
 
-            // Execute the SQL delete now so FK violations are detected here
-            categoryRepository.flush();
-
-        } catch (DataIntegrityViolationException exception) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete this category because dishes are linked to it. Deactivate it instead."
-            );
-        }
+        categoryRepository.save(category);
     }
 }
