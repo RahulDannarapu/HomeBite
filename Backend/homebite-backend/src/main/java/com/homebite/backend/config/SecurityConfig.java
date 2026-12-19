@@ -3,6 +3,8 @@ package com.homebite.backend.config;
 
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -47,6 +49,9 @@ public class SecurityConfig {
             // Endpoint authorization
             .authorizeHttpRequests(auth -> auth
 
+                // Allow internal error dispatches
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
                 // Allow preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
@@ -81,14 +86,14 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // CORS configuration for Cloudflare Pages frontend
+    // CORS configuration for Cloudflare frontend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-        		"https://homebite.rahuldannarapu.workers.dev"
+            "https://homebite.rahuldannarapu.workers.dev"
         ));
 
         configuration.setAllowedMethods(List.of(
