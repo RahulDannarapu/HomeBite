@@ -25,8 +25,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -36,24 +35,21 @@ public class SecurityConfig {
 
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
             .csrf(csrf -> csrf.disable())
-
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-
             .authorizeHttpRequests(auth -> auth
 
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Public OTP registration and login
+                // Public customer registration and login
                 .requestMatchers(
-                    "/api/users/register/send-otp",
-                    "/api/users/register/verify-otp",
-                    "/api/users/login"
+                    "/api/users/register/**",
+                    "/api/users/login",
+                    "/error"
                 ).permitAll()
 
                 // Public menu browsing
@@ -71,7 +67,6 @@ public class SecurityConfig {
                 // All remaining endpoints require authentication
                 .anyRequest().authenticated()
             )
-
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class
@@ -80,7 +75,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // CORS configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -91,18 +85,11 @@ public class SecurityConfig {
         ));
 
         configuration.setAllowedMethods(List.of(
-            "GET",
-            "POST",
-            "PUT",
-            "DELETE",
-            "PATCH",
-            "OPTIONS"
+            "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
         ));
 
         configuration.setAllowedHeaders(List.of(
-            "Authorization",
-            "Content-Type",
-            "Accept"
+            "Authorization", "Content-Type", "Accept"
         ));
 
         configuration.setAllowCredentials(true);
