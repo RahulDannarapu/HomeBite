@@ -35,29 +35,24 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            // Enable CORS
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            // Disable CSRF for stateless REST APIs
             .csrf(csrf -> csrf.disable())
 
-            // JWT-based authentication
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 
-            // Endpoint authorization
             .authorizeHttpRequests(auth -> auth
 
-                // Allow internal error dispatches
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
-                // Allow preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Public registration and login
+                // Public OTP registration and login
                 .requestMatchers(
-                    "/api/users/register",
+                    "/api/users/register/send-otp",
+                    "/api/users/register/verify-otp",
                     "/api/users/login"
                 ).permitAll()
 
@@ -77,7 +72,6 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
-            // JWT authentication filter
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class
@@ -86,7 +80,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // CORS configuration for Cloudflare frontend
+    // CORS configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 

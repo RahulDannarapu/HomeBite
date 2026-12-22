@@ -16,9 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.homebite.backend.dto.AuthResponseDTO;
 import com.homebite.backend.dto.LoginRequestDTO;
+import com.homebite.backend.dto.SendOtpRequestDTO;
+import com.homebite.backend.dto.VerifyOtpRequestDTO;
 import com.homebite.backend.dto.UserRequestDTO;
 import com.homebite.backend.dto.UserResponseDTO;
 import com.homebite.backend.dto.UpdateUserRequestDTO;
+
+import com.homebite.backend.service.EmailVerificationService;
 import com.homebite.backend.service.UserService;
 
 import jakarta.validation.Valid;
@@ -28,22 +32,42 @@ import jakarta.validation.Valid;
 public class UserController {
 
     private final UserService userService;
+    private final EmailVerificationService emailVerificationService;
 
-    public UserController(UserService userService) {
+    public UserController(
+            UserService userService,
+            EmailVerificationService emailVerificationService) {
+
         this.userService = userService;
+        this.emailVerificationService = emailVerificationService;
     }
 
-    // Register a new customer
+    // Step 1: Send customer registration OTP
+    @PostMapping("/register/send-otp")
+    public ResponseEntity<String> sendRegistrationOtp(
+            @Valid @RequestBody SendOtpRequestDTO request) {
+
+        String response = emailVerificationService.sendOtp(request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Step 2: Verify OTP and create customer account
+    @PostMapping("/register/verify-otp")
+    public ResponseEntity<String> verifyRegistrationOtp(
+            @Valid @RequestBody VerifyOtpRequestDTO request) {
+
+        String response = emailVerificationService.verifyOtp(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // Direct customer registration disabled to prevent OTP bypass
     @PostMapping("/register")
-    public ResponseEntity<UserResponseDTO> registerUser(
-            @Valid @RequestBody UserRequestDTO request) {
+    public ResponseEntity<String> registerUser() {
 
-        UserResponseDTO registeredUser =
-                userService.registerUser(request);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(registeredUser);
+        return ResponseEntity.status(HttpStatus.GONE)
+                .body("Direct registration is disabled. Please register using email OTP verification.");
     }
 
     // Register a delivery partner

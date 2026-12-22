@@ -79,22 +79,47 @@ export async function getDishes() {
 // USER AUTHENTICATION
 // ==============================
 
+// Send OTP for new customer registration
 export async function registerUser(userData) {
-  const response = await apiFetch(`${API_BASE_URL}/users/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(userData)
-  });
+  const response = await apiFetch(
+    `${API_BASE_URL}/users/register/send-otp`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userData)
+    }
+  );
 
   const data = await readResponse(response);
 
   if (!response.ok) {
-    throw new Error(getErrorMessage(data, 'Registration failed.'));
+    throw new Error(getErrorMessage(data, 'Unable to send verification OTP.'));
   }
 
   return data;
 }
 
+// Verify OTP and complete customer registration
+export async function verifyRegistrationOtp(verificationData) {
+  const response = await apiFetch(
+    `${API_BASE_URL}/users/register/verify-otp`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(verificationData)
+    }
+  );
+
+  const data = await readResponse(response);
+
+  if (!response.ok) {
+    throw new Error(getErrorMessage(data, 'OTP verification failed.'));
+  }
+
+  return data;
+}
+
+// Login
 export async function loginUser(loginData) {
   const response = await apiFetch(`${API_BASE_URL}/users/login`, {
     method: 'POST',
@@ -111,6 +136,7 @@ export async function loginUser(loginData) {
   return data;
 }
 
+// Update customer profile
 export async function updateUser(userId, userData) {
   const response = await apiFetch(`${API_BASE_URL}/users/${userId}`, {
     method: 'PUT',

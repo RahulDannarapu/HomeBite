@@ -16,7 +16,6 @@
     <groupId>com.homebite</groupId>
     <artifactId>homebite-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-
     <name>homebite-backend</name>
     <description>HomeBite backend application</description>
 
@@ -36,6 +35,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Gmail SMTP / Email OTP -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
         <!-- MySQL Driver -->

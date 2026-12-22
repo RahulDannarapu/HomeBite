@@ -102,3 +102,49 @@
 .register-footer button:hover {
   text-decoration: underline;
 }
+
+.register-otp-info {
+  margin: 12px 0 20px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.register-otp-info strong {
+  color: #e66b35;
+}
+
+.register-success {
+  color: #218838;
+  background: #eaf7ed;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.register-back-button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  border: 1px solid #e66b35;
+  border-radius: 6px;
+  background: transparent;
+  color: #e66b35;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.register-back-button:hover {
+  background: #fff3ec;
+}
+
+.register-button:disabled,
+.register-back-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
