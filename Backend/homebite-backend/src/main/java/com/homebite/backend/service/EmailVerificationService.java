@@ -5,6 +5,8 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,9 @@ import com.homebite.backend.repository.UserRepository;
 
 @Service
 public class EmailVerificationService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(EmailVerificationService.class);
 
     private final EmailVerificationRepository verificationRepository;
     private final UserRepository userRepository;
@@ -45,7 +50,6 @@ public class EmailVerificationService {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         String phone = request.getPhone().trim();
 
-        // Check existing customer or other account
         if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -90,12 +94,12 @@ public class EmailVerificationService {
         verification.setName(request.getName().trim());
         verification.setPhone(phone);
 
-        // Never store the original password
+        // Store hashed password
         verification.setPasswordHash(
                 passwordEncoder.encode(request.getPassword())
         );
 
-        // Store only the hashed OTP
+        // Store hashed OTP
         verification.setOtpHash(passwordEncoder.encode(otp));
 
         verification.setExpiresAt(now.plusMinutes(5));
@@ -106,7 +110,13 @@ public class EmailVerificationService {
 
         try {
             emailService.sendOtpEmail(email, otp);
+
         } catch (RuntimeException exception) {
+
+            logger.error(
+                    "Failed to send HomeBite OTP email.",
+                    exception
+            );
 
             verificationRepository.deleteByEmail(email);
 
@@ -161,10 +171,10 @@ public class EmailVerificationService {
                 verification.getOtpHash())) {
 
             int attempts = verification.getAttempts() + 1;
-
             verification.setAttempts(attempts);
 
             if (attempts >= 5) {
+
                 verificationRepository.deleteByEmail(email);
 
                 throw new ResponseStatusException(
@@ -181,8 +191,9 @@ public class EmailVerificationService {
             );
         }
 
-        // Check duplicates again before creating the account
+        // Check duplicates again before creating account
         if (userRepository.existsByEmail(email)) {
+
             verificationRepository.deleteByEmail(email);
 
             throw new ResponseStatusException(
@@ -192,6 +203,7 @@ public class EmailVerificationService {
         }
 
         if (userRepository.existsByPhone(verification.getPhone())) {
+
             verificationRepository.deleteByEmail(email);
 
             throw new ResponseStatusException(
@@ -207,7 +219,6 @@ public class EmailVerificationService {
         user.setEmail(verification.getEmail());
         user.setPhone(verification.getPhone());
         user.setPasswordHash(verification.getPasswordHash());
-
         user.setRole("CUSTOMER");
         user.setStatus("ACTIVE");
 
