@@ -1,41 +1,57 @@
 
 package com.homebite.backend.service;
 
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    @Value("${BREVO_API_KEY}")
+    private String brevoApiKey;
 
-    @Value("${spring.mail.username}")
+    @Value("${BREVO_SENDER_EMAIL}")
     private String senderEmail;
 
-    public EmailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
-    }
+    @Value("${BREVO_SENDER_NAME:HomeBite}")
+    private String senderName;
+
+    private final RestClient restClient = RestClient.create();
 
     public void sendOtpEmail(String recipientEmail, String otp) {
 
-        SimpleMailMessage message = new SimpleMailMessage();
-
-        message.setFrom(senderEmail);
-        message.setTo(recipientEmail);
-        message.setSubject("HomeBite - Email Verification OTP");
-
-        message.setText(
+        String emailText =
                 "Hello,\n\n" +
                 "Welcome to HomeBite!\n\n" +
                 "Your email verification OTP is: " + otp + "\n\n" +
                 "This OTP is valid for 5 minutes.\n\n" +
                 "Please do not share this OTP with anyone.\n\n" +
                 "Regards,\n" +
-                "HomeBite Team"
+                "HomeBite Team";
+
+        Map<String, Object> requestBody = Map.of(
+                "sender", Map.of(
+                        "name", senderName,
+                        "email", senderEmail
+                ),
+                "to", List.of(
+                        Map.of("email", recipientEmail)
+                ),
+                "subject", "HomeBite - Email Verification OTP",
+                "textContent", emailText
         );
 
-        mailSender.send(message);
+        restClient.post()
+                .uri("https://api.brevo.com/v3/smtp/email")
+                .header("api-key", brevoApiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
+                .retrieve()
+                .toBodilessEntity();
     }
 }
